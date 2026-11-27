@@ -56,7 +56,8 @@ function releaseExists(tag) {
 
 const SEMVER = /^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?(\+[0-9A-Za-z.-]+)?$/;
 let created = 0;
-for (const pkg of store.packages) {
+// 先に全パッケージを読んで確かめる。誤りがあれば Release を 1 つも作らずに止める
+const prepared = store.packages.map((pkg) => {
   const dir = join(
     args.aegis,
     pkg.kind === "plugin" ? "plugins" : "themes",
@@ -74,6 +75,10 @@ for (const pkg of store.packages) {
       `${pkg.id}: version ${JSON.stringify(meta.version)} is not semver`,
     );
   }
+  return { pkg, files, meta };
+});
+
+for (const { pkg, files, meta } of prepared) {
   const tag = `${pkg.id}-v${meta.version}`;
   if (!dryRun && releaseExists(tag)) {
     console.log(`= ${tag} (already released)`);

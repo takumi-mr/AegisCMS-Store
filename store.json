@@ -34,10 +34,6 @@
     },
     {
       "kind": "plugin",
-      "id": "official-embeds"
-    },
-    {
-      "kind": "plugin",
       "id": "official-external-links"
     },
     {
