@@ -2,7 +2,7 @@
 
 AegisCMS の公式プラグイン・テーマを配るリポジトリです。設計は AegisCMS の [docs/store.ja.md](https://github.com/takumi-mr/AegisCMS/blob/main/docs/store.ja.md)。
 
-- **パッケージの正本は取得元のリポジトリ**（`store.json` の `sources`。いまは AegisCMS 本体の `plugins/official-*`・`themes/*`）。このリポジトリは、どのパッケージをどの取得元のどのタグから配るか（`store.json`）と、配るためのスクリプトだけを持つ。
+- **パッケージの正本は取得元のリポジトリ**（`store.json` の `sources`。AegisCMS 本体と、本体から移した公式プラグインの AegisCMS-Plugin）。このリポジトリは、どのパッケージをどの取得元のどのタグから配るか（`store.json`）と、配るためのスクリプトだけを持つ。
 - **ZIP**: GitHub Releases（タグは `<id>-v<version>`）。アセットは ZIP と、カタログ用の情報 `<id>-<version>.json`。一度出したバージョンは差し替えない。
 - **カタログ**: GitHub Pages の `catalog.json` と `catalog.json.sig`。
 
@@ -38,8 +38,8 @@ https://takumi-mr.github.io/AegisCMS-Store/catalog.json.sig
 ```json
 {
   "sources": {
-    "core": { "repository": "takumi-mr/AegisCMS", "ref": "v0.11.0" },
-    "plugins": { "repository": "takumi-mr/AegisCMS-Plugins", "ref": "v1.0.0" }
+    "core": { "repository": "takumi-mr/AegisCMS", "ref": "v0.12.0" },
+    "plugins": { "repository": "takumi-mr/AegisCMS-Plugin", "ref": "v2026.11.28" }
   },
   "default_source": "core",
   "packages": [

@@ -2,7 +2,11 @@
   "sources": {
     "core": {
       "repository": "takumi-mr/AegisCMS",
-      "ref": "v0.11.0"
+      "ref": "v0.12.0"
+    },
+    "plugins": {
+      "repository": "takumi-mr/AegisCMS-Plugin",
+      "ref": "v2026.11.28"
     }
   },
   "default_source": "core",
@@ -11,11 +15,13 @@
   "packages": [
     {
       "kind": "plugin",
-      "id": "official-ads"
+      "id": "official-ads",
+      "source": "plugins"
     },
     {
       "kind": "plugin",
-      "id": "official-back-to-top"
+      "id": "official-back-to-top",
+      "source": "plugins"
     },
     {
       "kind": "plugin",
@@ -23,11 +29,13 @@
     },
     {
       "kind": "plugin",
-      "id": "official-charts"
+      "id": "official-charts",
+      "source": "plugins"
     },
     {
       "kind": "plugin",
-      "id": "official-clarity"
+      "id": "official-clarity",
+      "source": "plugins"
     },
     {
       "kind": "plugin",
@@ -35,19 +43,28 @@
     },
     {
       "kind": "plugin",
-      "id": "official-code-lines"
+      "id": "official-code-lines",
+      "source": "plugins"
     },
     {
       "kind": "plugin",
-      "id": "official-external-links"
+      "id": "official-embeds",
+      "source": "plugins"
     },
     {
       "kind": "plugin",
-      "id": "official-lightbox"
+      "id": "official-external-links",
+      "source": "plugins"
     },
     {
       "kind": "plugin",
-      "id": "official-link-embed"
+      "id": "official-lightbox",
+      "source": "plugins"
+    },
+    {
+      "kind": "plugin",
+      "id": "official-link-embed",
+      "source": "plugins"
     },
     {
       "kind": "plugin",
@@ -71,11 +88,13 @@
     },
     {
       "kind": "plugin",
-      "id": "official-reading-time"
+      "id": "official-reading-time",
+      "source": "plugins"
     },
     {
       "kind": "plugin",
-      "id": "official-share-buttons"
+      "id": "official-share-buttons",
+      "source": "plugins"
     },
     {
       "kind": "plugin",
