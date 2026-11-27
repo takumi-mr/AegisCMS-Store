@@ -2,7 +2,7 @@
 
 AegisCMS の公式プラグイン・テーマを配るリポジトリです。設計は AegisCMS の [docs/store.ja.md](https://github.com/takumi-mr/AegisCMS/blob/main/docs/store.ja.md)。
 
-- **パッケージの正本は AegisCMS 本体**（`plugins/official-*`・`themes/*`）。このリポジトリは、どのパッケージをどの版の本体から配るか（`store.json`）と、配るためのスクリプトだけを持つ。
+- **パッケージの正本は取得元のリポジトリ**（`store.json` の `sources`。いまは AegisCMS 本体の `plugins/official-*`・`themes/*`）。このリポジトリは、どのパッケージをどの取得元のどのタグから配るか（`store.json`）と、配るためのスクリプトだけを持つ。
 - **ZIP**: GitHub Releases（タグは `<id>-v<version>`）。アセットは ZIP と、カタログ用の情報 `<id>-<version>.json`。一度出したバージョンは差し替えない。
 - **カタログ**: GitHub Pages の `catalog.json` と `catalog.json.sig`。
 
@@ -29,9 +29,36 @@ https://takumi-mr.github.io/AegisCMS-Store/catalog.json.sig
 ## 新しいバージョンを配る
 
 1. AegisCMS 本体でプラグイン・テーマのバージョン（`plugin.manifest.json` / `theme.json` の `version`）を上げてリリースする。
-2. `store.json` の `aegis_ref` をそのタグに変えて main に push する。
+2. `store.json` の `sources.<取得元>.ref` をそのタグに変えて main に push する。
 
 ワークフローが、まだ Release の無いバージョンだけを ZIP にして Release を作り、カタログを出し直します。前のバージョンもカタログに残ります。パッケージを足すときは `store.json` の `packages` に `{ "kind": "plugin" | "theme", "id": "..." }` を足します（`publisher`・`license` を個別に上書きもできる）。
+
+## store.json
+
+```json
+{
+  "sources": {
+    "core": { "repository": "takumi-mr/AegisCMS", "ref": "v0.11.0" },
+    "plugins": { "repository": "takumi-mr/AegisCMS-Plugins", "ref": "v1.0.0" }
+  },
+  "default_source": "core",
+  "packages": [
+    { "kind": "plugin", "id": "official-blocks" },
+    { "kind": "plugin", "id": "official-ads", "source": "plugins" },
+    {
+      "kind": "theme",
+      "id": "roastery",
+      "source": "plugins",
+      "path": "themes/roastery"
+    }
+  ]
+}
+```
+
+- `sources`: 取得元。公開リポジトリと、取り出すタグ（またはブランチ）。ワークフローが `sources/<名前>/` に取り出す。
+- `source`: パッケージの取得元（省略時は `default_source`）。
+- `path`: 取得元の中の場所（省略時は `plugins/<id>` か `themes/<id>`）。
+- パッケージを別の取得元に移しても、ID とバージョンが同じなら出し済みの Release はそのまま使われる。移したあとは、バージョンを上げてから出す。
 
 カタログは毎週月曜にも出し直し、`expires_at`（既定 90 日後。`store.json` の `expires_days`）を延ばします。ワークフローが 90 日止まると、CMS はカタログを期限切れとして拒否します。
 
@@ -41,7 +68,7 @@ https://takumi-mr.github.io/AegisCMS-Store/catalog.json.sig
 
 ```bash
 node scripts/keygen.mjs   # 表示された種を下の 2 つに入れる
-PACKAGE_SIGNING_KEY=<種> node scripts/release.mjs --aegis ../AegisCMS --out dist --dry-run
+PACKAGE_SIGNING_KEY=<種> node scripts/release.mjs --source core=../AegisCMS --out dist --dry-run
 CATALOG_SIGNING_KEY=<種> node scripts/catalog.mjs --from-dist dist --out public
 ```
 

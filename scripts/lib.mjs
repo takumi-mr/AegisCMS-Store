@@ -223,3 +223,38 @@ export function readManifest(kind, files) {
 export function isValidId(id) {
   return typeof id === "string" && /^[a-z0-9][a-z0-9_-]{0,63}$/.test(id);
 }
+
+/** 取得元の名前の形（ディレクトリ名に使う） */
+const SOURCE_NAME = /^[a-z0-9][a-z0-9_-]{0,63}$/;
+
+/**
+ * store.json の取得元を確かめて返す。`{ name: { repository, ref } }`
+ */
+export function readSources(store) {
+  const sources = store.sources ?? {};
+  for (const [name, source] of Object.entries(sources)) {
+    if (!SOURCE_NAME.test(name))
+      throw new Error(`source name ${JSON.stringify(name)} is invalid`);
+    if (!/^[\w.-]+\/[\w.-]+$/.test(source.repository ?? "")) {
+      throw new Error(`source ${name}: repository must be "owner/name"`);
+    }
+    if (!source.ref) throw new Error(`source ${name}: ref is required`);
+  }
+  for (const pkg of store.packages) {
+    const name = pkg.source ?? store.default_source;
+    if (!sources[name])
+      throw new Error(`${pkg.id}: unknown source ${JSON.stringify(name)}`);
+  }
+  return sources;
+}
+
+/** パッケージの取得元の名前と、取得元の中のパス */
+export function packageLocation(store, pkg) {
+  const source = pkg.source ?? store.default_source;
+  const path =
+    pkg.path ?? `${pkg.kind === "plugin" ? "plugins" : "themes"}/${pkg.id}`;
+  if (path.split("/").some((part) => part === ".." || part === "")) {
+    throw new Error(`${pkg.id}: path ${JSON.stringify(path)} is invalid`);
+  }
+  return { source, path };
+}

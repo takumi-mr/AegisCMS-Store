@@ -1,9 +1,11 @@
 #!/usr/bin/env node
-// store.json のパッケージを AegisCMS のチェックアウトから ZIP にして署名し、まだ無いバージョンの
+// store.json のパッケージを、取得元（sources）のチェックアウトから ZIP にして署名し、まだ無いバージョンの
 // GitHub Release を作る。タグは `<id>-v<version>`、アセットは ZIP と、カタログ用の情報（`.json`）。
 //
-//   node scripts/release.mjs --aegis <AegisCMS のチェックアウト> [--out dist] [--dry-run]
+//   node scripts/release.mjs [--sources sources] [--source core=../AegisCMS] [--out dist] [--dry-run]
 //
+// 取得元は `<--sources>/<名前>/` から読む（fetch-sources.mjs が取り出す）。`--source 名前=パス` で
+// 個別に手元のディレクトリを指定できる（手元での確認用）。
 // 環境変数: PACKAGE_SIGNING_KEY（ZIP の署名鍵。32 バイトの種の hex）、GH_TOKEN（--dry-run 以外）、
 // GITHUB_REPOSITORY（Release を作るリポジトリ。既定は git の origin）
 import { execFileSync } from "node:child_process";
@@ -15,16 +17,19 @@ import {
   createZip,
   INCLUDE,
   isValidId,
+  packageLocation,
   privateKeyFromHex,
   publicKeyHex,
   readManifest,
+  readSources,
   sha256Hex,
   signPackage,
 } from "./lib.mjs";
 
 const { values: args } = parseArgs({
   options: {
-    aegis: { type: "string", default: "aegis" },
+    sources: { type: "string", default: "sources" },
+    source: { type: "string", multiple: true, default: [] },
     out: { type: "string", default: "dist" },
     "dry-run": { type: "boolean", default: false },
   },
@@ -33,6 +38,16 @@ const dryRun = args["dry-run"];
 const store = JSON.parse(readFileSync("store.json", "utf8"));
 const key = privateKeyFromHex(process.env.PACKAGE_SIGNING_KEY);
 const repo = process.env.GITHUB_REPOSITORY || originRepo();
+const sources = readSources(store);
+const sourceDirs = Object.fromEntries(
+  Object.keys(sources).map((name) => [name, join(args.sources, name)]),
+);
+for (const override of args.source) {
+  const [name, dir] = override.split(/=(.*)/s);
+  if (!sources[name] || !dir)
+    throw new Error(`--source ${override}: unknown source`);
+  sourceDirs[name] = dir;
+}
 
 function originRepo() {
   const url = execFileSync("git", ["remote", "get-url", "origin"], {
@@ -58,11 +73,8 @@ const SEMVER = /^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?(\+[0-9A-Za-z.-]+)?$/;
 let created = 0;
 // 先に全パッケージを読んで確かめる。誤りがあれば Release を 1 つも作らずに止める
 const prepared = store.packages.map((pkg) => {
-  const dir = join(
-    args.aegis,
-    pkg.kind === "plugin" ? "plugins" : "themes",
-    pkg.id,
-  );
+  const location = packageLocation(store, pkg);
+  const dir = join(sourceDirs[location.source], location.path);
   const files = collectFiles(dir, INCLUDE[pkg.kind]);
   const meta = readManifest(pkg.kind, files);
   if (!isValidId(pkg.id) || meta.id !== pkg.id) {
@@ -75,10 +87,10 @@ const prepared = store.packages.map((pkg) => {
       `${pkg.id}: version ${JSON.stringify(meta.version)} is not semver`,
     );
   }
-  return { pkg, files, meta };
+  return { pkg, files, meta, location };
 });
 
-for (const { pkg, files, meta } of prepared) {
+for (const { pkg, files, meta, location } of prepared) {
   const tag = `${pkg.id}-v${meta.version}`;
   if (!dryRun && releaseExists(tag)) {
     console.log(`= ${tag} (already released)`);
@@ -105,7 +117,7 @@ for (const { pkg, files, meta } of prepared) {
     sha256: sha256Hex(zip),
     size: zip.length,
     public_key: publicKeyHex(key),
-    source: { repository: store.aegis_repository, ref: store.aegis_ref },
+    source: { ...sources[location.source], path: location.path },
   };
   const outDir = join(args.out, tag);
   mkdirSync(outDir, { recursive: true });
@@ -131,7 +143,7 @@ for (const { pkg, files, meta } of prepared) {
       "--title",
       `${meta.name} ${meta.version}`,
       "--notes",
-      `${pkg.kind} ${pkg.id} ${meta.version}, built from ${store.aegis_repository}@${store.aegis_ref}.`,
+      `${pkg.kind} ${pkg.id} ${meta.version}, built from ${sources[location.source].repository}@${sources[location.source].ref} (${location.path}).`,
     ],
     { stdio: "inherit" },
   );

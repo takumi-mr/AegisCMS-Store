@@ -1,4 +1,4 @@
-# store.json のパッケージを AegisCMS から ZIP にして Release を作り、catalog.json を作り直して Pages に出す。
+# store.json のパッケージを取得元（sources）から ZIP にして Release を作り、catalog.json を作り直して Pages に出す。
 # - main への push（store.json の変更など）・手動実行: 新しいバージョンがあれば Release を作り、カタログを出し直す
 # - 毎週月曜: カタログの expires_at を延ばすために出し直す（期限が切れると CMS がカタログを拒否する）
 name: Publish
@@ -32,24 +32,14 @@ jobs:
         with:
           node-version: 24
 
-      - name: Read the AegisCMS source
-        id: source
-        run: |
-          echo "repository=$(node -p 'require("./store.json").aegis_repository')" >> "$GITHUB_OUTPUT"
-          echo "ref=$(node -p 'require("./store.json").aegis_ref')" >> "$GITHUB_OUTPUT"
-
-      - uses: actions/checkout@v4
-        with:
-          repository: ${{ steps.source.outputs.repository }}
-          ref: ${{ steps.source.outputs.ref }}
-          path: aegis
-          persist-credentials: false
+      - name: Fetch the package sources
+        run: node scripts/fetch-sources.mjs --out sources
 
       - name: Release new package versions
         env:
           GH_TOKEN: ${{ github.token }}
           PACKAGE_SIGNING_KEY: ${{ secrets.PACKAGE_SIGNING_KEY }}
-        run: node scripts/release.mjs --aegis aegis --out dist
+        run: node scripts/release.mjs --sources sources --out dist
 
       - name: Build and sign the catalog
         env:

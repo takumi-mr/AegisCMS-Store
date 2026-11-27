@@ -1,6 +1,11 @@
 {
-  "aegis_repository": "takumi-mr/AegisCMS",
-  "aegis_ref": "v0.11.0",
+  "sources": {
+    "core": {
+      "repository": "takumi-mr/AegisCMS",
+      "ref": "v0.11.0"
+    }
+  },
+  "default_source": "core",
   "expires_days": 90,
   "publisher": "official",
   "packages": [
