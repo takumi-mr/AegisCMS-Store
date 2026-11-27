@@ -39,7 +39,10 @@ https://takumi-mr.github.io/AegisCMS-Store/catalog.json.sig
 {
   "sources": {
     "core": { "repository": "takumi-mr/AegisCMS", "ref": "v0.12.0" },
-    "plugins": { "repository": "takumi-mr/AegisCMS-Plugin", "ref": "v2026.11.28" }
+    "plugins": {
+      "repository": "takumi-mr/AegisCMS-Plugin",
+      "ref": "v2026.11.28"
+    }
   },
   "default_source": "core",
   "packages": [
