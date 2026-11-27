@@ -1,0 +1,66 @@
+# AegisCMS Store
+
+AegisCMS の公式プラグイン・テーマを配るリポジトリです。設計は AegisCMS の [docs/store.ja.md](https://github.com/takumi-mr/AegisCMS/blob/main/docs/store.ja.md)。
+
+- **パッケージの正本は AegisCMS 本体**（`plugins/official-*`・`themes/*`）。このリポジトリは、どのパッケージをどの版の本体から配るか（`store.json`）と、配るためのスクリプトだけを持つ。
+- **ZIP**: GitHub Releases（タグは `<id>-v<version>`）。アセットは ZIP と、カタログ用の情報 `<id>-<version>.json`。一度出したバージョンは差し替えない。
+- **カタログ**: GitHub Pages の `catalog.json` と `catalog.json.sig`。
+
+```text
+https://takumi-mr.github.io/AegisCMS-Store/catalog.json
+https://takumi-mr.github.io/AegisCMS-Store/catalog.json.sig
+```
+
+## 初回の準備
+
+1. 鍵を作る（カタログ用と ZIP 用の 2 組）。秘密鍵は表示されるだけで、どこにも保存されない。
+
+   ```bash
+   node scripts/keygen.mjs
+   ```
+
+2. GitHub の **Settings › Secrets and variables › Actions** に `CATALOG_SIGNING_KEY` と `PACKAGE_SIGNING_KEY` を登録する（表示された `secret ... =` の値）。手元の控えは安全な場所（パスワードマネージャーなど）に置くか、消す。
+3. **Settings › Pages** の Source を **GitHub Actions** にする。
+4. **Actions** の **Publish** を手動で実行する（または main に push する）。
+5. AegisCMS の設定に、カタログの公開鍵を書く。
+
+   ```toml
+   [store]
+   enabled = true
+
+   [[store.catalogs]]
+   name = "official"
+   url = "https://takumi-mr.github.io/AegisCMS-Store/catalog.json"
+   public_key = "<カタログの public key>"
+   ```
+
+## 新しいバージョンを配る
+
+1. AegisCMS 本体でプラグイン・テーマのバージョン（`plugin.manifest.json` / `theme.json` の `version`）を上げてリリースする。
+2. `store.json` の `aegis_ref` をそのタグに変えて main に push する。
+
+ワークフローが、まだ Release の無いバージョンだけを ZIP にして Release を作り、カタログを出し直します。前のバージョンもカタログに残ります。パッケージを足すときは `store.json` の `packages` に `{ "kind": "plugin" | "theme", "id": "..." }` を足します（`publisher`・`license` を個別に上書きもできる）。
+
+カタログは毎週月曜にも出し直し、`expires_at`（既定 90 日後。`store.json` の `expires_days`）を延ばします。ワークフローが 90 日止まると、CMS はカタログを期限切れとして拒否します。
+
+## 手元での確認
+
+使い捨ての鍵で、Release を作らずに ZIP とカタログを作れます。
+
+```bash
+node scripts/keygen.mjs   # 表示された種を下の 2 つに入れる
+PACKAGE_SIGNING_KEY=<種> node scripts/release.mjs --aegis ../AegisCMS --out dist --dry-run
+CATALOG_SIGNING_KEY=<種> node scripts/catalog.mjs --from-dist dist --out public
+```
+
+## 配るファイル
+
+- プラグイン: `plugin.manifest.json`・`plugin.wasm`・`README.md`・`README.ja.md`・`CHANGELOG.md`・`assets/`。ソース（`Cargo.toml`・`src/`）は入れない。
+- テーマ: ディレクトリの全体（`.` で始まるもの・`samples/`・`target/` を除く。本体の Theme Builder の書き出しと同じ）。
+- どちらも ZIP の直下に `signature.json`（ZIP 用の鍵による Ed25519 署名）を入れる。
+
+## 鍵が漏れたら
+
+1. `node scripts/keygen.mjs` で作り直し、secret を差し替える。
+2. カタログの鍵なら、各サイトの `[[store.catalogs]].public_key` を新しい公開鍵に変える。
+3. ZIP の鍵なら、漏れた鍵で署名した Release を消し、バージョンを上げて出し直す（カタログの `public_key` は新しい鍵になる）。

@@ -1,0 +1,116 @@
+{
+  "aegis_repository": "takumi-mr/AegisCMS",
+  "aegis_ref": "v0.11.0",
+  "expires_days": 90,
+  "publisher": "official",
+  "packages": [
+    {
+      "kind": "plugin",
+      "id": "official-ads"
+    },
+    {
+      "kind": "plugin",
+      "id": "official-back-to-top"
+    },
+    {
+      "kind": "plugin",
+      "id": "official-blocks"
+    },
+    {
+      "kind": "plugin",
+      "id": "official-charts"
+    },
+    {
+      "kind": "plugin",
+      "id": "official-clarity"
+    },
+    {
+      "kind": "plugin",
+      "id": "official-code-enhancer"
+    },
+    {
+      "kind": "plugin",
+      "id": "official-code-lines"
+    },
+    {
+      "kind": "plugin",
+      "id": "official-embeds"
+    },
+    {
+      "kind": "plugin",
+      "id": "official-external-links"
+    },
+    {
+      "kind": "plugin",
+      "id": "official-lightbox"
+    },
+    {
+      "kind": "plugin",
+      "id": "official-link-embed"
+    },
+    {
+      "kind": "plugin",
+      "id": "official-mermaid"
+    },
+    {
+      "kind": "plugin",
+      "id": "official-order-notifier"
+    },
+    {
+      "kind": "plugin",
+      "id": "official-page-toc"
+    },
+    {
+      "kind": "plugin",
+      "id": "official-plantuml"
+    },
+    {
+      "kind": "plugin",
+      "id": "official-post-navigation"
+    },
+    {
+      "kind": "plugin",
+      "id": "official-reading-time"
+    },
+    {
+      "kind": "plugin",
+      "id": "official-share-buttons"
+    },
+    {
+      "kind": "plugin",
+      "id": "official-shop-rules"
+    },
+    {
+      "kind": "theme",
+      "id": "app-shell"
+    },
+    {
+      "kind": "theme",
+      "id": "cyber-neon"
+    },
+    {
+      "kind": "theme",
+      "id": "default"
+    },
+    {
+      "kind": "theme",
+      "id": "emerald-luxury"
+    },
+    {
+      "kind": "theme",
+      "id": "minimal-editorial"
+    },
+    {
+      "kind": "theme",
+      "id": "roastery"
+    },
+    {
+      "kind": "theme",
+      "id": "trailhead"
+    },
+    {
+      "kind": "theme",
+      "id": "wordpress-classic"
+    }
+  ]
+}

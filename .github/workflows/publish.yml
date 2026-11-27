@@ -1,0 +1,67 @@
+# store.json のパッケージを AegisCMS から ZIP にして Release を作り、catalog.json を作り直して Pages に出す。
+# - main への push（store.json の変更など）・手動実行: 新しいバージョンがあれば Release を作り、カタログを出し直す
+# - 毎週月曜: カタログの expires_at を延ばすために出し直す（期限が切れると CMS がカタログを拒否する）
+name: Publish
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: "0 3 * * 1"
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Read the AegisCMS source
+        id: source
+        run: |
+          echo "repository=$(node -p 'require("./store.json").aegis_repository')" >> "$GITHUB_OUTPUT"
+          echo "ref=$(node -p 'require("./store.json").aegis_ref')" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ steps.source.outputs.repository }}
+          ref: ${{ steps.source.outputs.ref }}
+          path: aegis
+          persist-credentials: false
+
+      - name: Release new package versions
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PACKAGE_SIGNING_KEY: ${{ secrets.PACKAGE_SIGNING_KEY }}
+        run: node scripts/release.mjs --aegis aegis --out dist
+
+      - name: Build and sign the catalog
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CATALOG_SIGNING_KEY: ${{ secrets.CATALOG_SIGNING_KEY }}
+        run: node scripts/catalog.mjs --out public
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+
+      - id: deploy
+        uses: actions/deploy-pages@v4
