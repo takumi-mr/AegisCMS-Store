@@ -22,17 +22,9 @@ https://takumi-mr.github.io/AegisCMS-Store/catalog.json.sig
 2. GitHub の **Settings › Secrets and variables › Actions** に `CATALOG_SIGNING_KEY` と `PACKAGE_SIGNING_KEY` を登録する（表示された `secret ... =` の値）。手元の控えは安全な場所（パスワードマネージャーなど）に置くか、消す。
 3. **Settings › Pages** の Source を **GitHub Actions** にする。
 4. **Actions** の **Publish** を手動で実行する（または main に push する）。
-5. AegisCMS の設定に、カタログの公開鍵を書く。
+5. AegisCMS 側は `[store] enabled = true` だけで、このカタログを読む（URL と公開鍵は本体の `crates/aegis-server/src/store.rs` の `OFFICIAL_CATALOG_*` に組み込み済み）。
 
-   ```toml
-   [store]
-   enabled = true
-
-   [[store.catalogs]]
-   name = "official"
-   url = "https://takumi-mr.github.io/AegisCMS-Store/catalog.json"
-   public_key = "<カタログの public key>"
-   ```
+カタログの鍵を替えると、新しい公開鍵を組み込んだ版の AegisCMS でしか読めなくなる。`CATALOG_SIGNING_KEY` の秘密鍵は、secret とは別にパスワードマネージャーなどに控えておく。
 
 ## 新しいバージョンを配る
 
@@ -62,5 +54,5 @@ CATALOG_SIGNING_KEY=<種> node scripts/catalog.mjs --from-dist dist --out public
 ## 鍵が漏れたら
 
 1. `node scripts/keygen.mjs` で作り直し、secret を差し替える。
-2. カタログの鍵なら、各サイトの `[[store.catalogs]].public_key` を新しい公開鍵に変える。
+2. カタログの鍵なら、本体の `OFFICIAL_CATALOG_PUBLIC_KEY` を新しい公開鍵に変えてリリースする（それまで各サイトは `[[store.catalogs]]` に新しい公開鍵を書けば読める）。
 3. ZIP の鍵なら、漏れた鍵で署名した Release を消し、バージョンを上げて出し直す（カタログの `public_key` は新しい鍵になる）。
