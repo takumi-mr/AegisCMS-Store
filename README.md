@@ -19,7 +19,7 @@ https://takumi-mr.github.io/AegisCMS-Store/catalog.json.sig
    node scripts/keygen.mjs
    ```
 
-2. GitHub の **Settings › Secrets and variables › Actions** に `CATALOG_SIGNING_KEY` と `PACKAGE_SIGNING_KEY` を登録する（表示された `secret ... =` の値）。手元の控えは安全な場所（パスワードマネージャーなど）に置くか、消す。
+2. GitHub の **Settings › Secrets and variables › Actions** に `CATALOG_SIGNING_KEY` と `PACKAGE_SIGNING_KEY` を登録する（表示された `secret ... =` の値）。手元の控えは安全な場所（パスワードマネージャーなど）に置く。カタログの鍵の控えは必ず残す（下記）。
 3. **Settings › Pages** の Source を **GitHub Actions** にする。
 4. **Actions** の **Publish** を手動で実行する（または main に push する）。
 5. AegisCMS 側は `[store] enabled = true` だけで、このカタログを読む（URL と公開鍵は本体の `crates/aegis-server/src/store.rs` の `OFFICIAL_CATALOG_*` に組み込み済み）。
