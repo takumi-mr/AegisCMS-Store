@@ -6,7 +6,7 @@
     },
     "plugins": {
       "repository": "takumi-mr/AegisCMS-Plugin",
-      "ref": "v2026.11.28.1"
+      "ref": "v2026.11.28.2"
     }
   },
   "default_source": "core",
@@ -114,11 +114,13 @@
     },
     {
       "kind": "theme",
-      "id": "app-shell"
+      "id": "app-shell",
+      "source": "plugins"
     },
     {
       "kind": "theme",
-      "id": "cyber-neon"
+      "id": "cyber-neon",
+      "source": "plugins"
     },
     {
       "kind": "theme",
@@ -126,19 +128,23 @@
     },
     {
       "kind": "theme",
-      "id": "emerald-luxury"
+      "id": "emerald-luxury",
+      "source": "plugins"
     },
     {
       "kind": "theme",
-      "id": "minimal-editorial"
+      "id": "minimal-editorial",
+      "source": "plugins"
     },
     {
       "kind": "theme",
-      "id": "roastery"
+      "id": "roastery",
+      "source": "plugins"
     },
     {
       "kind": "theme",
-      "id": "trailhead"
+      "id": "trailhead",
+      "source": "plugins"
     },
     {
       "kind": "theme",
