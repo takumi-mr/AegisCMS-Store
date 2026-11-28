@@ -6,7 +6,7 @@
     },
     "plugins": {
       "repository": "takumi-mr/AegisCMS-Plugin",
-      "ref": "v2026.11.28.2"
+      "ref": "v2026.11.28.3"
     }
   },
   "default_source": "core",
