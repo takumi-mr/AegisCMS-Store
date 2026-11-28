@@ -82,7 +82,24 @@ CATALOG_SIGNING_KEY=<種> node scripts/catalog.mjs --from-dist dist --out public
 - テーマ: ディレクトリの全体（`.` で始まるもの・`samples/`・`target/` を除く。本体の Theme Builder の書き出しと同じ）。
 - どちらも ZIP の直下に `signature.json`（ZIP 用の鍵による Ed25519 署名）を入れる。
 
+## カタログの鍵を替える
+
+本体はカタログの公開鍵を組み込んでいる（`OFFICIAL_CATALOG_PUBLIC_KEY`）。計画して替えるときは、出し済みのサーバーが新しい鍵を知るよう、先に予告する（本体の [docs/store.ja.md の 5](https://github.com/takumi-mr/AegisCMS/blob/main/docs/store.ja.md#5-鍵の管理)）。
+
+1. `node scripts/keygen.mjs` で新しい鍵を作る。種は、まだ secret に入れずに控える。
+2. `store.json` に `"next_catalog_public_key": "<新しい公開鍵>"` を書き、今の鍵のままカタログを出す（予告）。受け入れたサーバーは、新しい鍵も信頼するようになる。
+3. 同時に、本体の `OFFICIAL_CATALOG_PUBLIC_KEY` を新しい鍵にした版を出す（予告を受け取らないまま更新したサーバーのため）。
+4. 予告を長めに出し続ける（目安は `expires_days` 以上。管理者が Admin Studio を開いたときにしかカタログを取らないので、開かれないサイトには届かない）。
+5. 切り替える: `CATALOG_SIGNING_KEY` を新しい種にし、`store.json` から `next_catalog_public_key` を消して `"previous_catalog_public_key": "<前の公開鍵>"` を書く。
+6. 予告を受け取れなかったサーバーは、カタログを断り、管理画面とログに「新しい鍵に切り替わった（AegisCMS を更新するか、`[[store.catalogs]]` に新しい公開鍵を書く）」と出る。鍵の値はカタログから読まないので、ここ（README）と本体のリリースノートで新しい公開鍵を知らせる。
+
+予告をやめる（切り替えを取りやめる）ときは、`next_catalog_public_key` を消して出し直す。受け入れたサーバーは記録を消す。
+
+ZIP の鍵は、カタログに版ごとに書くので予告は要らない。ただし、古い鍵で署名した版をカタログから消さない（本体は、インストール済みのものの鍵がカタログのそのパッケージのどれかの版に載っているときだけ更新を知らせる）。カタログは Releases に出した全部の版から作るので、Release を消さなければ残る。
+
 ## 鍵が漏れたら
+
+予告は、計画して替えるときにしか使えない（漏れた鍵でも予告を出せてしまう）。本体は、組み込みの鍵が替わると古い予告を捨てるので、漏れたときは本体の更新で替える。
 
 1. `node scripts/keygen.mjs` で作り直し、secret を差し替える。
 2. カタログの鍵なら、本体の `OFFICIAL_CATALOG_PUBLIC_KEY` を新しい公開鍵に変えてリリースする（それまで各サイトは `[[store.catalogs]]` に新しい公開鍵を書けば読める）。

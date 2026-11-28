@@ -17,7 +17,7 @@ import {
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
-import { privateKeyFromHex, signHex } from "./lib.mjs";
+import { privateKeyFromHex, publicKeyHex, signHex } from "./lib.mjs";
 
 const { values: args } = parseArgs({
   options: {
@@ -27,6 +27,30 @@ const { values: args } = parseArgs({
 });
 const store = JSON.parse(readFileSync("store.json", "utf8"));
 const key = privateKeyFromHex(process.env.CATALOG_SIGNING_KEY);
+
+// カタログの鍵の切り替え（README の「カタログの鍵を替える」）。
+// - next_catalog_public_key: 次の鍵の予告。今の鍵で署名したカタログに載せ、各サーバーが記録する
+// - previous_catalog_public_key: 新しい鍵に切り替えたあと、前の鍵を載せる（予告を受け取れなかった
+//   サーバーに、鍵が替わったことを知らせるため）
+const signingPublicKey = publicKeyHex(key);
+const rotationKey = (field) => {
+  const value = store[field];
+  if (value === undefined || value === null || value === "") return undefined;
+  const hex = String(value).trim().toLowerCase();
+  if (!/^[0-9a-f]{64}$/.test(hex)) {
+    throw new Error(
+      `store.json: ${field} must be 32 bytes (64 hex characters)`,
+    );
+  }
+  if (hex === signingPublicKey) {
+    throw new Error(
+      `store.json: ${field} is the key this catalog is signed with (CATALOG_SIGNING_KEY)`,
+    );
+  }
+  return hex;
+};
+const nextPublicKey = rotationKey("next_catalog_public_key");
+const previousPublicKey = rotationKey("previous_catalog_public_key");
 
 /** 情報の JSON を置いたディレクトリの一覧（再帰しない 1 段の下） */
 function infoFilesIn(root) {
@@ -114,6 +138,8 @@ const catalog = {
   expires_at: new Date(now.getTime() + store.expires_days * 86400_000)
     .toISOString()
     .replace(/\.\d+Z$/, "Z"),
+  ...(nextPublicKey ? { next_public_key: nextPublicKey } : {}),
+  ...(previousPublicKey ? { previous_public_key: previousPublicKey } : {}),
   packages: [...packages.values()]
     .map(({ versions }) => {
       versions.sort(newerFirst);
