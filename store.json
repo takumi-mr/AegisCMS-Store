@@ -2,7 +2,7 @@
   "sources": {
     "core": {
       "repository": "takumi-mr/AegisCMS",
-      "ref": "v0.12.0"
+      "ref": "v0.13.0"
     },
     "plugins": {
       "repository": "takumi-mr/AegisCMS-Plugin",
