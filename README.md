@@ -61,6 +61,7 @@ https://takumi-mr.github.io/AegisCMS-Store/catalog.json.sig
 - `sources`: 取得元。公開リポジトリと、取り出すタグ（またはブランチ）。ワークフローが `sources/<名前>/` に取り出す。
 - `source`: パッケージの取得元（省略時は `default_source`）。
 - `path`: 取得元の中の場所（省略時は `plugins/<id>` か `themes/<id>`）。
+- `recommended`: `true` にすると、カタログに `recommended: true` が付き、CMS のストアのタブで「おすすめ」として先に並ぶ（新しいサイトには何も有効になっていないので、まず入れるものを示す）。
 - パッケージを別の取得元に移しても、ID とバージョンが同じなら出し済みの Release はそのまま使われる。移したあとは、バージョンを上げてから出す。
 
 カタログは毎週月曜にも出し直し、`expires_at`（既定 90 日後。`store.json` の `expires_days`）を延ばします。ワークフローが 90 日止まると、CMS はカタログを期限切れとして拒否します。

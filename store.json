@@ -25,7 +25,8 @@
     },
     {
       "kind": "plugin",
-      "id": "official-blocks"
+      "id": "official-blocks",
+      "recommended": true
     },
     {
       "kind": "plugin",
@@ -39,7 +40,8 @@
     },
     {
       "kind": "plugin",
-      "id": "official-code-enhancer"
+      "id": "official-code-enhancer",
+      "recommended": true
     },
     {
       "kind": "plugin",
@@ -68,7 +70,8 @@
     },
     {
       "kind": "plugin",
-      "id": "official-mermaid"
+      "id": "official-mermaid",
+      "recommended": true
     },
     {
       "kind": "plugin",
@@ -80,7 +83,8 @@
     },
     {
       "kind": "plugin",
-      "id": "official-plantuml"
+      "id": "official-plantuml",
+      "recommended": true
     },
     {
       "kind": "plugin",

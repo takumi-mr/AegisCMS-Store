@@ -100,6 +100,11 @@ const newerFirst = (a, b) => {
   return 0;
 };
 
+const isRecommended = ({ kind, id }) =>
+  (store.packages ?? []).some(
+    (p) => p.kind === kind && p.id === id && p.recommended === true,
+  );
+
 const now = new Date();
 const catalog = {
   schema_version: 1,
@@ -120,6 +125,8 @@ const catalog = {
         description: latest.description,
         publisher: latest.publisher,
         ...(latest.license ? { license: latest.license } : {}),
+        // store.json の `recommended`。CMS のストアのタブで、おすすめとして先に並ぶ
+        ...(isRecommended(latest) ? { recommended: true } : {}),
         versions: versions.map((v) => ({
           version: v.version,
           ...(v.min_aegis_version
