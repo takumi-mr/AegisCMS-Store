@@ -6,7 +6,7 @@
     },
     "plugins": {
       "repository": "takumi-mr/AegisCMS-Plugin",
-      "ref": "v2026.11.28"
+      "ref": "v2026.11.28.1"
     }
   },
   "default_source": "core",
@@ -26,7 +26,8 @@
     {
       "kind": "plugin",
       "id": "official-blocks",
-      "recommended": true
+      "recommended": true,
+      "source": "plugins"
     },
     {
       "kind": "plugin",
@@ -41,7 +42,8 @@
     {
       "kind": "plugin",
       "id": "official-code-enhancer",
-      "recommended": true
+      "recommended": true,
+      "source": "plugins"
     },
     {
       "kind": "plugin",
@@ -71,24 +73,29 @@
     {
       "kind": "plugin",
       "id": "official-mermaid",
-      "recommended": true
+      "recommended": true,
+      "source": "plugins"
     },
     {
       "kind": "plugin",
-      "id": "official-order-notifier"
+      "id": "official-order-notifier",
+      "source": "plugins"
     },
     {
       "kind": "plugin",
-      "id": "official-page-toc"
+      "id": "official-page-toc",
+      "source": "plugins"
     },
     {
       "kind": "plugin",
       "id": "official-plantuml",
-      "recommended": true
+      "recommended": true,
+      "source": "plugins"
     },
     {
       "kind": "plugin",
-      "id": "official-post-navigation"
+      "id": "official-post-navigation",
+      "source": "plugins"
     },
     {
       "kind": "plugin",
@@ -102,7 +109,8 @@
     },
     {
       "kind": "plugin",
-      "id": "official-shop-rules"
+      "id": "official-shop-rules",
+      "source": "plugins"
     },
     {
       "kind": "theme",
