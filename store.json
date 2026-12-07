@@ -6,7 +6,7 @@
     },
     "plugins": {
       "repository": "takumi-mr/AegisCMS-Plugin",
-      "ref": "v2026.11.28.3"
+      "ref": "v2026.12.07"
     }
   },
   "default_source": "core",
@@ -110,6 +110,11 @@
     {
       "kind": "plugin",
       "id": "official-shop-rules",
+      "source": "plugins"
+    },
+    {
+      "kind": "plugin",
+      "id": "official-translate",
       "source": "plugins"
     },
     {
