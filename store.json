@@ -6,7 +6,7 @@
     },
     "plugins": {
       "repository": "takumi-mr/AegisCMS-Plugin",
-      "ref": "v2026.12.07"
+      "ref": "v2026.12.07.1"
     }
   },
   "default_source": "core",
@@ -78,7 +78,7 @@
     },
     {
       "kind": "plugin",
-      "id": "official-order-notifier",
+      "id": "official-notifier",
       "source": "plugins"
     },
     {
